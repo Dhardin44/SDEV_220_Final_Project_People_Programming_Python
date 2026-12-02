@@ -20,3 +20,19 @@ class Session:
     @property
     def is_upcoming(self) -> bool:
         return self.start_time > datetime.now()
+
+    def set_max_capacity(self, new_capacity: int) -> bool:
+        try:
+            new_capacity = int(new_capacity)
+        except (ValueError, TypeError):
+            return False
+
+        if new_capacity < 1:
+            return False
+
+        # Can't go lower than the number of people already registered
+        if new_capacity < self.registered_count:
+            return False
+
+        self.max_capacity = new_capacity
+        return True
