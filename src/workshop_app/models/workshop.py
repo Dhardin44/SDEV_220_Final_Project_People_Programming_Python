@@ -5,17 +5,17 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from person import Person, Instructor
+    from .person import Person, Instructor
 
 from datetime import datetime
 
 class Workshop:
-    def __init__(self, name: str, craft_ctg: str, desc: str, instr: Instructor, ptp: list[Person] | None = None, start_time: datetime | None = None, end_time: datetime | None = None, exp_lvl: int = 0, price: float = 0.0, ptp_limit: int = 10):
+    def __init__(self, name: str, craft_category: str, description: str, instructor: Instructor, participants: list[Person] | None = None, start_time: datetime | None = None, end_time: datetime | None = None, exp_lvl: int = 0, price: float = 0.0, ptp_limit: int = 10):
         self.name = name
-        self.craft_ctg = craft_ctg 
-        self.desc = desc 
-        self.instr = instr
-        self.ptp = ptp
+        self.craft_category = craft_category
+        self.description = description
+        self.instructor = instructor
+        self.participants = participants
         self.set_time(start_time , end_time)
         self.exp_lvl = exp_lvl
         self.price = price
