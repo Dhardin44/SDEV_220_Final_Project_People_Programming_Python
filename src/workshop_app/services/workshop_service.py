@@ -14,6 +14,6 @@ def display_available_workshops(sessions):
             print(f"Description: {workshop.description}")
             print(f"Session ID: {session.session_id}")
             print(f"Date and Time: {session.start_time}")
-            print(f"Available Spots: {session.available_spots}")
+            print(f"Available Spots: {session.available_spaces}")
             print("---------------------")
     
