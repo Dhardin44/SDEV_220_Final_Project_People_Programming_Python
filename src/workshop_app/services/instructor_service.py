@@ -14,6 +14,6 @@ def get_instructors(sessions):
         workshop = session.workshop
 
         if workshop.instructor_email:
-            instructors[workshop.instructor_email] = workshop.instructor_name
+            instructors[workshop.instructor_name] = workshop.instructor_email
 
     return instructors
