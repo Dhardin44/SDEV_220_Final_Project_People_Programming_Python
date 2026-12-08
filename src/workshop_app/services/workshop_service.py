@@ -1,4 +1,5 @@
 import json
+import os
 from workshop_app.models.workshop import Workshop
 from datetime import datetime
 
@@ -11,11 +12,14 @@ def save_workshops(workshops):
             "title": workshop.title,
             "category": workshop.category,
             "price": workshop.price,
-            "description": workshop.description
+            "description": workshop.description,
+            "supply_list": workshop.supply_list
         })
 
-    with open("workshops.json", "w") as file:
+    with open("workshops_temp.json", "w") as file:
         json.dump(workshop_data, file, indent=4)
+
+    os.replace("workshops_temp.json", "workshops.json")
 
 def load_workshops():
     workshops = []
@@ -30,7 +34,8 @@ def load_workshops():
                 data["title"],
                 data["category"],
                 data["price"],
-                data["description"]
+                data["description"],
+                data["supply_list"]
             ))
 
     except FileNotFoundError:
