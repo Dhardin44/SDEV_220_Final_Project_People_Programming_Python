@@ -17,3 +17,13 @@ def get_instructors(sessions):
             instructors[workshop.instructor_name] = workshop.instructor_email
 
     return instructors
+
+def get_registered_participants(registrations, workshop_id):
+    participants = []
+
+    for registration in registrations:
+        if registration.workshop_id == workshop_id:
+            if registration.registration_status.lower() == "confirmed":
+                participants.append(registration.customer_name)
+
+    return participants

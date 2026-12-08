@@ -1,8 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
-from workshop_app.services.instructor_service import get_assigned_workshops
+from workshop_app.services.instructor_service import get_assigned_workshops, get_registered_participants
 
-def display_instructor_workshops(parent, sessions, instructors):
+def display_instructor_workshops(parent, sessions, instructors, registrations=()):
 
     ttk.Label(parent, text="Select Instructor:").pack()
 
@@ -18,6 +18,24 @@ def display_instructor_workshops(parent, sessions, instructors):
 
     results_frame = ttk.Frame(parent)
     results_frame.pack()
+
+    def show_participants(session):
+        participants = get_registered_participants(
+            registrations, session.workshop.workshop_id
+        )
+
+        window = tk.Toplevel(parent)
+        window.title("Registered Participants")
+        window.geometry("300x200")
+
+        ttk.Label(window, text="Registered Participants").pack()
+
+        if not participants:
+            ttk.Label(window, text="No registered participants.").pack()
+        else:
+            for participant in participants:
+                ttk.Label(window, text=participant).pack()
+
 
     def show_workshops(event):
         for widget in results_frame.winfo_children():
@@ -42,5 +60,11 @@ def display_instructor_workshops(parent, sessions, instructors):
 
             if getattr(session, "is_cancelled", False):
                 ttk.Label(results_frame, text="Status: Canceled").pack()
+
+            ttk.Button(
+                results_frame,
+                text="View Registered Participants",
+                command=lambda s=session: show_participants(s)
+            ).pack()
 
     instructor_dropdown.bind("<<ComboboxSelected>>", show_workshops)
