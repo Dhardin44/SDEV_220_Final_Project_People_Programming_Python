@@ -68,4 +68,4 @@ def browse_workshops(workshop_service: WorkshopService):
 
         session = sessions[selection - 1]
         print(format_workshop_details(session.workshop, session))
-        input("Press Enter to return to the workshop list."
+        input("Press Enter to return to the workshop list.")
