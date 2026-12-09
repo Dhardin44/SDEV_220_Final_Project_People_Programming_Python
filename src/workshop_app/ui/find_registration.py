@@ -12,6 +12,10 @@ def display_registration_search(parent, registrations):
 
     def search():
         registration_id = registration_entry.get().strip()
+
+        if not registration_id:
+            result_label.config(text="Please enter a registration ID")
+            return
         registration = find_registration(registrations, registration_id)
 
         if registration:
