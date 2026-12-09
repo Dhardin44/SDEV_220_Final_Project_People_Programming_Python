@@ -1,3 +1,18 @@
+import tkinter as tk
+from tkinter import ttk
+
+def display_availability(parent, session):
+        ttk.Label(parent, text=f"Maximum Capacity: {session.max_capacity}").pack()
+        ttk.Label(parent, text=f"Remaining Spaces: {session.available_spaces}").pack()
+
+        if not session.is_upcoming:
+            status = "Registration Closed"
+        elif session.is_fully_booked:
+            status = "Fully Booked"
+        else:
+            status = "Registration Available"
+
+        ttk.Label(parent, text=f"Status: {status}").pack()
 from workshop_app.models.session import Session
 from workshop_app.models.workshop import Workshop
 from workshop_app.services.workshop_service import WorkshopService
@@ -53,4 +68,4 @@ def browse_workshops(workshop_service: WorkshopService):
 
         session = sessions[selection - 1]
         print(format_workshop_details(session.workshop, session))
-        input("Press Enter to return to the workshop list."
+        input("Press Enter to return to the workshop list.")
