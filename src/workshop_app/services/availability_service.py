@@ -1,6 +1,9 @@
 def restore_workshop_availability(workshop, spots_reserved) -> bool:
-    # Gives spots back to a workshop after a registration is cancelled.
-    # Returns True if the spots were restored, False if the number is not allowed.
+    """Gives spots back to a workshop after a registration is cancelled.
+    Returns True if the spots were restored, False if the number is not allowed."""
+    # Booleans and floats are not allowed (True would otherwise count as 1)
+    if isinstance(spots_reserved, (bool, float)):
+        return False
 
     # Make sure the number of spots is a whole number
     try:

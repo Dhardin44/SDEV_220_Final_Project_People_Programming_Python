@@ -49,3 +49,20 @@ def test_restore_not_a_number():
     assert not restore_workshop_availability(workshop, None)
     assert restore_workshop_availability(workshop, "2")
     assert workshop.enrolled_count == 3
+
+
+def test_restore_decimal_number():
+    workshop = make_workshop(5)
+
+    assert not restore_workshop_availability(workshop, 2.5)
+    assert not restore_workshop_availability(workshop, 2.0)
+    assert not restore_workshop_availability(workshop, "2.5")
+    assert workshop.enrolled_count == 5
+
+
+def test_restore_boolean():
+    workshop = make_workshop(5)
+
+    assert not restore_workshop_availability(workshop, True)
+    assert not restore_workshop_availability(workshop, False)
+    assert workshop.enrolled_count == 5
