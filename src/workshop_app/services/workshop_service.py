@@ -1,10 +1,10 @@
-#Display Workshop Details
-
 def display_available_workshops(sessions):
+    #Prints upcoming workshop sessions with open seats
     print("Available Workshops:")
     print("---------------------")
     
     for session in sessions:
+        #Shows sessions that haven't started and still have open seats
         if session.is_upcoming and not session.is_fully_booked:
             workshop = session.workshop
             print(f"\nWorkshop ID: {workshop.workshop_id}")
@@ -16,4 +16,14 @@ def display_available_workshops(sessions):
             print(f"Date and Time: {session.start_time}")
             print(f"Available Spots: {session.available_spaces}")
             print("---------------------")
+
+def get_available_sessions(sessions):
+    #Returns workshow sessions that are upcoming
+    return[
+        session
+        for session in sessions
+        if session.is_upcoming
+        and not session.is_fully_booked
+        and not session.is_canceled
+    ]
     

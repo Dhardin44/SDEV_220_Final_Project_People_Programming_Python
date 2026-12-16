@@ -8,6 +8,7 @@ class Session:
         self.start_time = start_time
         self.max_capacity = max_capacity
         self.registered_count = 0 # Will be updated by registrations
+        self.is_canceled = is_canceled
 
     @property
     def available_spaces(self) -> int:
@@ -20,3 +21,4 @@ class Session:
     @property
     def is_upcoming(self) -> bool:
         return self.start_time > datetime.now()
+
