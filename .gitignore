@@ -217,7 +217,9 @@ marimo/_lsp/
 __marimo__/
 
 # Streamlit
-.streamlit/secrets.tomlconftest.py
-*.
-*.env
+.streamlit/secrets.toml
+
+# Project runtime/generated files
+data/registrations.json
+.test_run_count
 

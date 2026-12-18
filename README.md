@@ -40,6 +40,7 @@ The application follows a basic separation of concerns, separating the main doma
 * `src/workshop_app/ui/`: Tkinter graphical user interface (browse, registration, instructors, payments, enrollment).
 * `tests/`: Automated test suite using `pytest`.
 
+Collections used in the implementation include **lists** (sessions/registrations/materials), **dictionaries** (registration records, confirmations, UI mappings), **tuples** (payment table rows), and an **array** (`array('f')` for payment totals).
 
 QUICK ANSWERS:
 
@@ -54,20 +55,55 @@ QUICK ANSWERS:
 
 ----------------------------
 
+**How to Run**
+
+From the project root:
+
+```bash
+python3 main.py
+```
+
+Alternative:
+
+```bash
+PYTHONPATH=src python3 -m workshop_app.main
+```
+
+Notes:
+- Requires Python 3 (standard library). Tkinter is included with standard Python installs (on some Linux systems install `python3-tk`).
+- Registration data is saved locally to `data/registrations.json` (runtime-generated; ignored by git).
+
+**How to Test**
+
+```bash
+PYTHONPATH=src .venv/bin/pytest -q
+```
+
+**Documentation (Submission Artifacts)**
+
+- Proposal/plan summary: `docs/proposal.md`
+- Class diagram (Mermaid): `docs/class_diagram.md`
+- Sample output / results report: `docs/sample_output.md`
+
+----------------------------
+
  **Project Directory Structure**
 
 ```
 SDEV_220_Final_Project_People_Programming_Python/
 ├── .gitattributes
 ├── .gitignore
-├── .test_run_count
-├── conftest.py                 # Pytest config (adds src to sys.path)
+├── conftest.py                 # Pytest config/helpers (adds src path / test run counter)
 ├── main.py                     # Convenience launcher (adds src to sys.path)
 ├── pytest.ini
 ├── README.md
 ├── requirements.txt
-├── data/
-│   └── registrations.json      # Saved registration data (runtime)
+├── data/                       # Runtime-generated local data (ignored by git)
+│   └── registrations.json      # Saved registration data
+├── docs/                       # Project documentation / submission artifacts
+│   ├── class_diagram.md
+│   ├── proposal.md
+│   └── sample_output.md
 ├── src/
 │   └── workshop_app/
 │       ├── __init__.py
@@ -86,7 +122,7 @@ SDEV_220_Final_Project_People_Programming_Python/
 │       │   ├── booking_service.py      # Registration, checkout, confirmation/cancel
 │       │   ├── enrollment_service.py   # Enrollment/roster views
 │       │   ├── instructor_service.py   # Instructor assignments/schedules
-│       │   ├── payment_service.py      # Payment records/helpers
+│       │   ├── payment_service.py      # Payment records/totals/helpers
 │       │   ├── registration_service.py # Registration lookup/helpers
 │       │   └── workshop_service.py     # Workshop/session filtering and management
 │       └── ui/                         # Tkinter GUI
@@ -95,7 +131,7 @@ SDEV_220_Final_Project_People_Programming_Python/
 │           ├── enrollment_tab.py       # Enrollment view
 │           ├── find_registration.py    # Registration lookup UI helper
 │           ├── instructor_tab.py       # Instructor roster/schedule view (US-05)
-│           ├── main_window.py          # Root window / tab wiring
+│           ├── main_window.py          # Root window / tab wiring / demo data
 │           ├── payments_tab.py         # Payments/receipts view
 │           └── registration_tab.py     # Registration/cancel/receipt UI (US-03/04)
 └── tests/                              # Automated pytest suite

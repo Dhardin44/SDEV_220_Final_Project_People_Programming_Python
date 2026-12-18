@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from array import array
+
+
 def get_transaction_status(registration) -> str:
     """Return "refunded", "canceled" or "paid" for a registration's transaction"""
     if registration.payment_status.strip().lower() == "refunded":
@@ -32,16 +35,16 @@ def get_all_receipts(registrations) -> list[dict[str, object]]:
 
 def get_total_completed_payments(registrations) -> float:
     """Add up payments that were completed and have not been refunded"""
-    total = 0.0
+    amounts = array("f")  # array collection used for payment totals
     for registration in registrations:
         if registration.payment_status.strip().lower() == "paid":
-            total += registration.payment_amount
-    return round(total, 2)
+            amounts.append(float(registration.payment_amount))
+    return round(float(sum(amounts)), 2)
 
 
 def get_payment_rows(registrations) -> list[tuple]:
     """Build one table row of text for each registration"""
-    rows = []
+    rows: list[tuple] = []
     for receipt in get_all_receipts(registrations):
         rows.append(
             (

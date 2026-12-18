@@ -1,0 +1,5 @@
+# Runtime
+# This project uses Python standard library only (tkinter is included with standard Python installs).
+
+# Development / testing
+pytest>=7.0
