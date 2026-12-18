@@ -159,11 +159,55 @@ def sample_data():
         activities=["Cutting", "Foiling", "Soldering"],
         supplies=["Safety glasses", "Closed-toe shoes"],
     )
+    knitting = Workshop(
+        5, "Knitting for Beginners", "Fiber Arts", 25.0, "Learn basic stitches and start a simple scarf.",
+        store_materials=["Yarn", "Knitting needles", "Pattern guide"],
+        customer_materials=["Scissors"],
+        instructor_name="Emma Hart", instructor_email="emma.hart@example.com",
+        capacity=12, enrolled_count=0,
+        experience_level="Beginner", what_youll_make="A simple knitted scarf",
+        activities=["Casting on", "Knit & purl stitches", "Binding off"],
+        supplies=["Scissors"],
+    )
+    woodworking = Workshop(
+        6, "Intro to Woodworking", "Woodworking", 60.0, "Build a small wooden shelf using basic tools and safe techniques.",
+        store_materials=["Wood boards", "Screws", "Hand tools", "Sandpaper"],
+        customer_materials=["Safety glasses", "Closed-toe shoes"],
+        instructor_name="Daniel Brooks", instructor_email="daniel.brooks@example.com",
+        capacity=8, enrolled_count=0,
+        experience_level="Beginner", what_youll_make="A small wooden shelf",
+        activities=["Measuring & cutting", "Assembly", "Sanding & finishing"],
+        supplies=["Safety glasses", "Closed-toe shoes"],
+    )
+    acrylic = Workshop(
+        7, "Acrylic Painting Workshop", "Painting", 40.0, "Create a colorful canvas painting with guided acrylic techniques.",
+        store_materials=["Canvas", "Acrylic paints", "Brushes", "Palette"],
+        customer_materials=["Apron or old shirt"],
+        instructor_name="Maya Patel", instructor_email="maya.patel@example.com",
+        capacity=10, enrolled_count=0,
+        experience_level="All levels", what_youll_make="An acrylic canvas painting",
+        activities=["Color mixing", "Layering", "Guided painting"],
+        supplies=["Apron or old shirt"],
+    )
+    jewelry = Workshop(
+        8, "Jewelry Making Basics", "Crafts", 35.0, "Design and assemble a pair of handmade earrings or a bracelet.",
+        store_materials=["Beads", "Wire", "Clasps", "Pliers"],
+        customer_materials=["None"],
+        instructor_name="Olivia Reed", instructor_email="olivia.reed@example.com",
+        capacity=10, enrolled_count=0,
+        experience_level="Beginner", what_youll_make="A bracelet or pair of earrings",
+        activities=["Design planning", "Beading/wire work", "Finishing"],
+        supplies=["None"],
+    )
 
     s1 = Session(1, pottery, now + timedelta(days=2, hours=2), 10, duration_minutes=90, location="Studio A")
     s2 = Session(2, watercolor, now + timedelta(days=5, hours=1), 8, duration_minutes=120, location="Studio B")
     s3 = Session(3, candles, now + timedelta(days=3, hours=3), 6, duration_minutes=75, location="Craft Room")
     s4 = Session(4, glass, now + timedelta(days=7), 5, is_canceled=True, duration_minutes=150, location="Glass Lab")
+    s5 = Session(5, knitting, now + timedelta(days=1, hours=4), 12, duration_minutes=90, location="Studio C")
+    s6 = Session(6, woodworking, now + timedelta(days=6, hours=2), 8, duration_minutes=120, location="Wood Shop")
+    s7 = Session(7, acrylic, now + timedelta(days=4, hours=1), 10, duration_minutes=90, location="Studio B")
+    s8 = Session(8, jewelry, now + timedelta(days=8, hours=3), 10, duration_minutes=75, location="Craft Room")
 
     registrations = [
         Registration("REG-1001", 1, "Pottery Basics", "Alex Smith", "alex@example.com", "555-111-2222", 45.0, now.strftime("%Y-%m-%d"), "TXN-1001", "paid", "confirmed", 1, session_id=1),
@@ -184,7 +228,7 @@ def sample_data():
         Registration("REG-9001", 1, "Pottery Basics", "Canceled User", "cancel@example.com", "555-000-0000", 45.0, now.strftime("%Y-%m-%d"), "TXN-9001", "refunded", "canceled", 1, session_id=1),
     ]
 
-    return [s1, s2, s3, s4], registrations
+    return [s1, s2, s3, s4, s5, s6, s7, s8], registrations
 
 
 def main():
