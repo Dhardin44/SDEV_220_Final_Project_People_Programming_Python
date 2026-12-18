@@ -95,7 +95,7 @@ def select_workshop_for_registration(workshops: list[Workshop], workshop_id: int
 
 # --- Tkinter browse tab (PR #47) ---
 
-def refresh_available_workshops(workshop_list, status_label, sessions):
+def refresh_available_workshops(workshop_list, status_label, sessions, selection_state=None):
     import tkinter as tk
     available_sessions = get_available_sessions(sessions)
     #Clears old rows so refreshing doesn't duplicate them
@@ -113,34 +113,69 @@ def refresh_available_workshops(workshop_list, status_label, sessions):
             f"${workshop.price:.2f} | {session.available_spaces} spots left",
         )
 
+    if selection_state is not None:
+        selection_state["sessions"] = available_sessions
+
     status_label.configure(
         text="" if available_sessions else "No workshops are currently available. Check again later!"
     )
 
-    return available_sessions
 
-
-def create_browse_tab(notebook, get_sessions):
+def create_browse_tab(notebook, get_sessions, on_register=None):
     import tkinter as tk
     from tkinter import ttk
-    browse_tab = ttk.Frame(notebook)
-    notebook.add(browse_tab, text="Browse")
 
-    workshop_list = tk.Listbox(browse_tab, width=90, height=10)
+    frame = ttk.Frame(notebook)
+    notebook.add(frame, text="Browse")
+
+    title_label = ttk.Label(frame, text="Available Workshops", font=("TkDefaultFont", 14, "bold"))
+    title_label.pack(pady=(10, 4))
+
+    status_label = ttk.Label(frame, text="")
+    status_label.pack()
+
+    workshop_list = tk.Listbox(frame, width=110, height=12)
     workshop_list.pack(fill="both", expand=True, padx=10, pady=10)
 
-    status_label = ttk.Label(browse_tab)
-    status_label.pack(anchor="w", padx=10)
+    details = tk.Text(frame, height=10, width=110, wrap="word")
+    details.pack(fill="both", expand=False, padx=10, pady=(0, 10))
+    details.configure(state="disabled")
+    selection_state = {"sessions": []}
 
-    #Fetches the newest workshop sessions each time the tab refreshes
-    def refresh():
-        refresh_available_workshops(
-            workshop_list, status_label, get_sessions()
-        )
+    def show_details(_event=None):
+        sel = workshop_list.curselection()
+        details.configure(state="normal")
+        details.delete("1.0", "end")
+        if not sel:
+            details.insert("end", "Select a workshop to view details.\n")
+        else:
+            session = selection_state["sessions"][sel[0]]
+            details.insert("end", format_workshop_details(session.workshop, session))
+        details.configure(state="disabled")
 
-    ttk.Button(browse_tab, text="Refresh", command=refresh).pack(
-        anchor="w", padx=10, pady=10
-    )
+    def do_refresh():
+        refresh_available_workshops(workshop_list, status_label, get_sessions(), selection_state)
+        show_details()
 
-    refresh()
-    return browse_tab
+    def register_selected():
+        sel = workshop_list.curselection()
+        if not sel:
+            status_label.configure(text="Select a workshop first, then click Register for Selected.")
+            return
+        session = selection_state["sessions"][sel[0]]
+        if on_register is not None:
+            on_register(session)
+        else:
+            status_label.configure(text=f"Selected: {session.workshop.title} (Session {session.session_id})")
+
+    workshop_list.bind("<<ListboxSelect>>", show_details)
+
+    btn_row = ttk.Frame(frame)
+    btn_row.pack(pady=(0, 10))
+    ttk.Button(btn_row, text="Refresh", command=do_refresh).pack(side="left", padx=8)
+    ttk.Button(btn_row, text="Register for Selected", command=register_selected).pack(side="left", padx=8)
+
+    do_refresh()
+    frame.refresh = do_refresh
+    frame.get_selected_session = lambda: selection_state["sessions"][workshop_list.curselection()[0]] if workshop_list.curselection() else None
+    return frame

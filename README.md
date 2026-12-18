@@ -1,5 +1,16 @@
 ---  SDEV 220 Final Project: Arts & Crafts Workshop Registration System ---
 
+Development Team:
+----------------
+
+Product Owner (PO) -- Deanna Hardin
+Project Manager (PM) -- Dakota Fudge
+Scrum Master -- Nathaniel Chua
+Lead Python Developer -- Andrew Seabolt
+Quality Assurance (QA) Engineer -- Jonathan Ouellette, Dhanashri Sisodiya
+Developers -- Isabella Brimm, Robert Shelton
+
+
 **Project Definition**
 
 The Arts & Crafts Workshop Registration System is a modular, desktop, GUI based management application designed for established craft and hobby retailers (such as Michaels or Hobby Lobby). 

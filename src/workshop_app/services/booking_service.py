@@ -129,6 +129,7 @@ def save_registration_and_payment(
         payment_status="paid",
         registration_status="confirmed",
         spots_reserved=spots_reserved,
+        session_id=getattr(session, "session_id", None),
     )
 
     # Keep session (UI source of truth) and workshop counts in sync.

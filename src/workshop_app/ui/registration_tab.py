@@ -162,7 +162,7 @@ def _session_label(session):
     return f"{session.session_id}: {session.workshop.title} ({dt}) - {session.available_spaces} spots left"
 
 
-def display_registration_panel(parent, sessions, registrations):
+def display_registration_panel(parent, sessions, registrations, on_change=None, preselect_session_id=None):
     import tkinter as tk
 
     container = ttk.Frame(parent)
@@ -177,6 +177,8 @@ def display_registration_panel(parent, sessions, registrations):
     session_combo = ttk.Combobox(reg_box, textvariable=session_var, state="readonly", width=70)
     session_combo.grid(row=0, column=1, sticky="w", padx=5, pady=2)
 
+    mapping = {}
+
     def refresh_sessions():
         values = []
         mapping.clear()
@@ -187,11 +189,25 @@ def display_registration_panel(parent, sessions, registrations):
                 mapping[label] = s
         session_combo["values"] = values
         if values:
-            session_combo.current(0)
+            # keep current selection if still present
+            current = session_var.get()
+            if current in mapping:
+                session_combo.set(current)
+            else:
+                session_combo.current(0)
         else:
             session_var.set("")
 
-    mapping = {}
+    def preselect(session_id):
+        refresh_sessions()
+        for label, sess in mapping.items():
+            if sess.session_id == session_id:
+                session_combo.set(label)
+                status_var.set(f"Selected: {sess.workshop.title}")
+                return True
+        status_var.set("Selected session is not available for registration.")
+        return False
+
     refresh_sessions()
 
     ttk.Label(reg_box, text="Name:").grid(row=1, column=0, sticky="w", padx=5, pady=2)
@@ -258,6 +274,8 @@ def display_registration_panel(parent, sessions, registrations):
         phone_var.set("")
         refresh_sessions()
         refresh_details()
+        if on_change:
+            on_change()
 
     ttk.Button(reg_box, text="Register (Simulated Checkout)", command=submit_registration).grid(row=4, column=1, sticky="w", padx=5, pady=6)
     ttk.Button(reg_box, text="Refresh Sessions", command=refresh_sessions).grid(row=4, column=0, sticky="w", padx=5, pady=6)
@@ -271,7 +289,7 @@ def display_registration_panel(parent, sessions, registrations):
     ttk.Entry(lookup_box, textvariable=lookup_var, width=30).grid(row=0, column=1, sticky="w", padx=5, pady=2)
 
     details = tk.Text(lookup_box, height=10, width=90)
-    details.grid(row=2, column=0, columnspan=3, sticky="nsew", padx=5, pady=5)
+    details.grid(row=2, column=0, columnspan=4, sticky="nsew", padx=5, pady=5)
     details.configure(state="disabled")
 
     current = {"registration": None}
@@ -285,6 +303,7 @@ def display_registration_panel(parent, sessions, registrations):
             lines = [
                 f"Registration ID: {registration.registration_id}",
                 f"Workshop: {registration.workshop_title} (ID: {registration.workshop_id})",
+                f"Session ID: {getattr(registration, 'session_id', None)}",
                 f"Customer: {registration.customer_name}",
                 f"Email: {registration.customer_email}",
                 f"Phone: {registration.customer_phone}",
@@ -306,6 +325,21 @@ def display_registration_panel(parent, sessions, registrations):
         current["registration"] = reg
         show_details(reg)
 
+    def _find_session_for_registration(reg):
+        session_id = getattr(reg, "session_id", None)
+        if session_id is not None:
+            for s in sessions:
+                if s.session_id == session_id:
+                    return s
+        # fallback: match by workshop and available enrollment to restore
+        for s in sessions:
+            if s.workshop.workshop_id == reg.workshop_id and s.registered_count >= reg.spots_reserved:
+                return s
+        for s in sessions:
+            if s.workshop.workshop_id == reg.workshop_id:
+                return s
+        return None
+
     def do_cancel():
         reg = current.get("registration")
         if reg is None:
@@ -319,14 +353,53 @@ def display_registration_panel(parent, sessions, registrations):
         if not cancel_registration(reg):
             messagebox.showwarning("Cancellation", "Registration could not be canceled.")
             return
-        session = next((s for s in sessions if s.workshop.workshop_id == reg.workshop_id), None)
-        restore_workshop_availability(session.workshop if session else Workshop(reg.workshop_id, reg.workshop_title, "", 0.0, ""), reg.spots_reserved, session=session)
+        session = _find_session_for_registration(reg)
+        workshop = session.workshop if session else Workshop(reg.workshop_id, reg.workshop_title, "", 0.0, "")
+        restore_workshop_availability(workshop, reg.spots_reserved, session=session)
         reg.payment_status = "refunded"
         show_details(reg)
         refresh_sessions()
+        if on_change:
+            on_change()
         messagebox.showinfo("Cancellation", f"Registration {reg.registration_id} canceled. Refund status: refunded.")
 
-    ttk.Button(lookup_box, text="Search", command=do_search).grid(row=0, column=2, sticky="w", padx=5, pady=2)
-    ttk.Button(lookup_box, text="Cancel Selected Registration", command=do_cancel).grid(row=1, column=1, sticky="w", padx=5, pady=4)
+    def view_receipt():
+        reg = current.get("registration")
+        if reg is None:
+            messagebox.showwarning("Receipt", "Search for a registration first.")
+            return
+        window = tk.Toplevel(parent)
+        window.title(f"Receipt - {reg.registration_id}")
+        window.geometry("560x360")
+        text = tk.Text(window, wrap="word")
+        text.pack(fill="both", expand=True, padx=8, pady=8)
+        text.insert("end", render_registration_confirmation(reg))
+        text.configure(state="disabled")
 
+    def view_email_confirmation():
+        reg = current.get("registration")
+        if reg is None:
+            messagebox.showwarning("Email Confirmation", "Search for a registration first.")
+            return
+        session = _find_session_for_registration(reg)
+        workshop = session.workshop if session else Workshop(reg.workshop_id, reg.workshop_title, "", 0.0, "")
+        window = tk.Toplevel(parent)
+        window.title(f"Email Confirmation - {reg.registration_id}")
+        window.geometry("760x420")
+        text = tk.Text(window, wrap="word")
+        text.pack(fill="both", expand=True, padx=8, pady=8)
+        text.insert("end", format_email_confirmation_display(reg, workshop))
+        text.configure(state="disabled")
+
+    ttk.Button(lookup_box, text="Search", command=do_search).grid(row=0, column=2, sticky="w", padx=5, pady=2)
+    ttk.Button(lookup_box, text="View Receipt", command=view_receipt).grid(row=1, column=0, sticky="w", padx=5, pady=4)
+    ttk.Button(lookup_box, text="View Email Confirmation", command=view_email_confirmation).grid(row=1, column=1, sticky="w", padx=5, pady=4)
+    ttk.Button(lookup_box, text="Cancel Selected Registration", command=do_cancel).grid(row=1, column=2, sticky="w", padx=5, pady=4)
+
+    if preselect_session_id is not None:
+        preselect(preselect_session_id)
+
+    container.refresh_sessions = refresh_sessions
+    container.preselect = preselect
+    container.refresh_details = refresh_details
     return container

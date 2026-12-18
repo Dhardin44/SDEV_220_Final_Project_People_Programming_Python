@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Optional
 
 
 @dataclass
@@ -17,6 +18,7 @@ class Registration:
     payment_status: str
     registration_status: str
     spots_reserved: int = 1
+    session_id: Optional[int] = None
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
