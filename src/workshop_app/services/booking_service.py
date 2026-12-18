@@ -13,19 +13,20 @@ from workshop_app.models.workshop import Workshop
 SAVED_REGISTRATIONS: list[Registration] = []
 
 
-def verify_workshop_availability(workshop: Workshop | None, requested_spots: int = 1) -> dict[str, object]:
+def verify_workshop_availability(workshop: Workshop | None, requested_spots: int = 1, session=None) -> dict[str, object]:
     """Verify remaining spaces before registration & block full/canceled workshops."""
     if workshop is None:
         return {"available": False, "remaining_spaces": 0, "reason": "Workshop not found."}
 
-    if getattr(workshop, "is_canceled", False):
+    canceled = getattr(workshop, "is_canceled", False) or bool(getattr(session, "is_canceled", False))
+    if canceled:
         return {"available": False, "remaining_spaces": 0, "reason": "Workshop has been canceled."}
 
     if requested_spots <= 0:
-        rem = workshop.remaining_spaces() or 0
+        rem = session.available_spaces if session is not None else (workshop.remaining_spaces() or 0)
         return {"available": False, "remaining_spaces": rem, "reason": "Requested spot count must be positive."}
 
-    rem = workshop.remaining_spaces()
+    rem = session.available_spaces if session is not None else workshop.remaining_spaces()
     if rem is None:
         return {"available": True, "remaining_spaces": None, "reason": "Spaces available."}
 
@@ -90,6 +91,7 @@ def save_registration_and_payment(
     spots_reserved: int = 1,
     storage_path: str | Path | None = None,
     store: list[Registration] | None = None,
+    session=None,
 ) -> dict[str, object]:
     """Save registration and payment details after successful simulated payment and update workshop spaces."""
     if payment_status.strip().lower() not in {"confirmed", "paid", "completed"}:
@@ -99,13 +101,14 @@ def save_registration_and_payment(
             "registration": None,
         }
 
-    if getattr(workshop, "is_canceled", False):
+    canceled = getattr(workshop, "is_canceled", False) or bool(getattr(session, "is_canceled", False))
+    if canceled:
         return {"saved": False, "error": "Cannot register for a canceled workshop.", "registration": None}
 
     if spots_reserved <= 0:
         return {"saved": False, "error": "Spots reserved must be at least 1.", "registration": None}
 
-    rem = workshop.remaining_spaces()
+    rem = session.available_spaces if session is not None else workshop.remaining_spaces()
     if rem is not None and rem < spots_reserved:
         return {"saved": False, "error": "Not enough remaining workshop spaces.", "registration": None}
 
@@ -128,7 +131,14 @@ def save_registration_and_payment(
         spots_reserved=spots_reserved,
     )
 
-    workshop.enrolled_count += spots_reserved
+    # Keep session (UI source of truth) and workshop counts in sync.
+    if session is not None:
+        session.registered_count += spots_reserved
+        workshop.enrolled_count = session.registered_count
+        remaining = session.available_spaces
+    else:
+        workshop.enrolled_count += spots_reserved
+        remaining = workshop.remaining_spaces()
 
     target_store = store if store is not None else SAVED_REGISTRATIONS
     target_store.append(record)
@@ -141,7 +151,7 @@ def save_registration_and_payment(
         existing.append(record.to_dict())
         out_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
 
-    return {"saved": True, "registration": record, "remaining_spaces": workshop.remaining_spaces()}
+    return {"saved": True, "registration": record, "remaining_spaces": remaining}
 
 
 def generate_registration_confirmation(registration: Registration) -> dict[str, object]:
