@@ -83,3 +83,105 @@ Your workshop registration is confirmed. Here are your booking details:
 ```
 
 Notes: output timestamps/dates depend on when the demo data is generated; the key behaviors are capacity tracking, simulated checkout/receipt/email confirmation, cancellation/restored seats, and JSON persistence.
+
+## Integration Testing Results and Screenshots
+
+Integration testing was performed to verify that the application
+components work together correctly.
+
+### Workshop Availability
+
+Verified that available workshops and workshop details are displayed.
+
+![Workshop Availability](screenshots/browse.png)
+
+### Workshop Registration
+
+Entered customer information and successfully registered for
+Watercolor Landscapes.
+
+![Registration](screenshots/registration.png)
+
+### Registration Receipt
+
+Verified that a receipt was generated following simulated payment.
+
+![Receipt](screenshots/receipt.png)
+
+### Email Confirmation
+
+Verified that a simulated email confirmation was generated.
+
+![Email Confirmation](screenshots/email_confirmation.png)
+
+### Workshop Enrollment
+
+Verified that enrollment updated to 8/8 and the workshop
+was marked full.
+
+![Full Enrollment](screenshots/enrollment_full.png)
+
+### Updated Workshop Availability
+
+Verified that the full workshop was removed from the Browse tab.
+
+![Full Workshop](screenshots/browse_full.png)
+
+### Payment Records
+
+Verified that the new payment was recorded and the total updated.
+
+![Payment](screenshots/payment.png)
+
+### Registered Participants
+
+Verified that the newly registered participant appeared
+in the participant list.
+
+![Participants](screenshots/participants.png)
+
+### Data Persistence
+
+Verified that registration information remained saved after
+closing and restarting the application.
+
+![Data Persistence](screenshots/persistence.png)
+
+### Registration Cancellation
+
+Successfully canceled the registration.
+
+![Cancellation](screenshots/cancellation.png)
+
+### Updated Enrollment
+
+Verified that enrollment returned to 7/8 following cancellation.
+
+![Updated Enrollment](screenshots/enrollment_updated.png)
+
+### Payment Refund
+
+Verified that the payment status changed to refunded
+and the payment total updated.
+
+![Refund](screenshots/refund.png)
+
+### Restored Workshop Availability
+
+Verified that the workshop reappeared in the Browse tab
+following cancellation.
+
+![Restored Availability](screenshots/browse_updated.png)
+
+### Automated Test Results
+
+All 58 automated tests passed.
+
+![Automated Tests](screenshots/automated_tests.png)
+
+### Conclusion
+
+All integration testing scenarios produced the expected results.
+The application successfully updated workshop availability,
+registrations, enrollment, participant records, and payments
+across the system.
